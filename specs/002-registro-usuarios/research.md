@@ -13,8 +13,19 @@
   los tokens garantiza consistencia (8.6) y evita gastar lecturas limitadas del MCP.
 - **Alternatives considered**: volver a extraer todos los tokens desde el frame 31:2 (duplicaría
   tokens idénticos); maquetar a ojo desde la imagen (menor fidelidad).
-- **Pendiente**: confirmar con el MCP los textos exactos del panel de marca y el espaciado
-  vertical entre campos del formulario de registro.
+- **Verificación con el MCP (2026-12-01)**: `get_design_context` sobre el nodo `31:2` de una
+  copia del archivo en borradores del desarrollador (`ejCet0YhH1OWMkzrvn9B8g`, el original solo
+  permite lectura y el MCP exige permiso de edición). Resultado:
+  - Coinciden: textos del panel de marca ("Comienza tu / camino financiero." y "Crea tu cuenta en
+    minutos y empieza a enviar, recibir y administrar tu dinero desde cualquier lugar."),
+    tarjeta, títulos, etiquetas, alturas (52 px campos, 48 px sociales), radios, tipografía y
+    espaciados (16 px entre campos, ~20 px entre bloques).
+  - Corregido: placeholders "Ej: Diego Martínez" y "••••••••" en ambas contraseñas.
+  - Desviaciones heredadas de 001 (research.md R3 de 001): colores del botón (`#ff6b3d`), enlaces
+    (`#ef5226`), subtítulo (`#8a8ba8`) y bordes (`#d7d9e6`) se reemplazan por tokens accesibles
+    WCAG AA.
+  - No aplicado: el degradado del panel en este frame usa otro ángulo (70.7°) que el del login
+    (121.2°); se mantiene un solo token `--brand-gradient` para ambas pantallas (8.6, DRY).
 
 ## R2. Reutilización de reglas de validación
 

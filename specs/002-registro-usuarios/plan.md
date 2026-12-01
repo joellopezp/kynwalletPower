@@ -154,5 +154,5 @@ dos pantallas (8.5).
   (`package.json` y `package-lock.json` sin cambios). Se registra como deuda para 7.3.
 - En Windows con `core.autocrlf=true`, Prettier marca los archivos con CRLF del checkout; se
   normalizaron a LF (sin cambios de contenido en git).
-- Textos del panel de marca tomados de la imagen del frame `04 · Registro` del enunciado (el MCP
-  de Figma no estaba conectado); pendientes de confirmar contra Figma (research.md R1).
+- Fidelidad verificada con el MCP de Figma sobre el frame `04 · Registro` (research.md R1):
+  textos y medidas coinciden; se ajustaron los placeholders.

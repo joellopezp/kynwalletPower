@@ -71,7 +71,7 @@ export function RegisterForm({ register, onRegistered, onGoToLogin }: RegisterFo
           ref={fullNameRef}
           name="fullName"
           autoComplete="name"
-          placeholder="Ej. Diego Martínez"
+          placeholder="Ej: Diego Martínez"
           value={values.fullName}
           error={fieldErrors.fullName}
           onChange={(event) => change('fullName', event.target.value)}
@@ -96,7 +96,7 @@ export function RegisterForm({ register, onRegistered, onGoToLogin }: RegisterFo
           ref={passwordRef}
           name="password"
           autoComplete="new-password"
-          placeholder="Mínimo 8 caracteres"
+          placeholder="••••••••"
           value={values.password}
           error={fieldErrors.password}
           onChange={(event) => change('password', event.target.value)}
@@ -108,7 +108,7 @@ export function RegisterForm({ register, onRegistered, onGoToLogin }: RegisterFo
           ref={confirmPasswordRef}
           name="confirmPassword"
           autoComplete="new-password"
-          placeholder="Repite tu contraseña"
+          placeholder="••••••••"
           value={values.confirmPassword}
           error={fieldErrors.confirmPassword}
           onChange={(event) => change('confirmPassword', event.target.value)}
