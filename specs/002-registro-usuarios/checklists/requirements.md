@@ -33,6 +33,5 @@
 
 - La ruta `/login` se menciona porque es un requisito explícito del negocio (dirección visible
   para el usuario), no una decisión de implementación.
-- Decisiones tomadas como supuestos y candidatas a `/speckit-clarify`: persistencia de las cuentas
-  creadas (solo mientras la página está abierta) y si las cuentas de demostración cuentan para
-  detectar correos repetidos.
+- `/speckit-clarify` (2026-12-01) resolvió 4 preguntas: uso de la cuenta creada para iniciar
+  sesión, momento de las validaciones, forma del aviso de éxito y correo prellenado en el login.

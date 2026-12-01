@@ -32,6 +32,19 @@ visibilidad, casilla "Acepto los términos y condiciones", botón "Crear cuenta"
 identidad visual, las reglas de formato de correo y de longitud de contraseña, y el estilo de los
 mensajes al usuario.
 
+## Clarifications
+
+### Session 2026-12-01
+
+- Q: ¿La cuenta recién creada sirve para iniciar sesión después? → A: Sí, mientras la página siga
+  abierta: se guarda junto a las cuentas de demostración y no sobrevive a una recarga.
+- Q: ¿Cuándo se muestran los errores de validación? → A: Al salir del campo o al enviar; si un
+  campo ya muestra un error, se actualiza mientras el usuario escribe.
+- Q: ¿Cómo se muestra el mensaje de éxito en el inicio de sesión? → A: Un aviso de éxito encima
+  del formulario de inicio de sesión, que desaparece cuando el usuario empieza a escribir.
+- Q: ¿Al llegar al inicio de sesión, el correo registrado viene escrito? → A: Sí, el correo viene
+  prellenado y el foco queda en el campo de contraseña.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Crear una cuenta con datos válidos (Priority: P1)
@@ -65,6 +78,11 @@ un mensaje de éxito.
 6. **Given** la pantalla de inicio de sesión muestra el mensaje de éxito del registro, **When**
    el usuario empieza a escribir en el formulario de inicio de sesión, **Then** el mensaje de
    éxito deja de mostrarse.
+7. **Given** el usuario acaba de registrarse, **When** llega a la pantalla de inicio de sesión,
+   **Then** el correo registrado aparece prellenado y el foco está en el campo de contraseña.
+8. **Given** el usuario se registró y la página sigue abierta, **When** inicia sesión con el
+   correo y la contraseña registrados, **Then** accede igual que con una cuenta de
+   demostración.
 
 ---
 
@@ -207,7 +225,8 @@ verifica la distribución.
 - **FR-007**: El sistema DEBE limitar el nombre completo a 80 caracteres después de recortar
   espacios.
 - **FR-008**: El sistema DEBE mostrar cada error de validación junto al campo afectado, al salir
-  del campo o al enviar, y retirarlo cuando el valor se corrija.
+  del campo o al enviar; si el campo ya muestra un error, DEBE actualizarlo mientras el usuario
+  escribe y retirarlo cuando el valor se corrija.
 - **FR-009**: Al enviar con errores, el sistema NO DEBE crear la cuenta, DEBE conservar los
   valores ingresados y DEBE mover el foco al primer campo con error.
 - **FR-010**: El sistema DEBE validar todos los campos antes de intentar crear la cuenta.
@@ -216,7 +235,11 @@ verifica la distribución.
 - **FR-012**: El sistema NO DEBE crear una cuenta con un correo ya registrado y DEBE informarlo
   junto al campo de correo.
 - **FR-013**: Tras un registro exitoso, el sistema DEBE llevar al usuario a la pantalla de inicio
-  de sesión (`/login`) y mostrar un mensaje de éxito.
+  de sesión (`/login`) y mostrar encima del formulario un aviso de éxito que desaparece cuando el
+  usuario empieza a escribir; el correo registrado DEBE aparecer prellenado y el foco en el campo
+  de contraseña.
+- **FR-021**: Mientras la página siga abierta, la cuenta creada DEBE permitir iniciar sesión con
+  su correo y contraseña; no DEBE conservarse tras recargar la página.
 - **FR-014**: El enlace "¿Ya tienes cuenta? Inicia sesión" DEBE llevar a la pantalla de inicio de
   sesión (`/login`).
 - **FR-015**: Los botones "Google" y "Apple" DEBEN mostrar un aviso "Próximamente" sin modificar
