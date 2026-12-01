@@ -178,3 +178,48 @@ En paralelo: T017 (reducer tests), T018 (RegisterForm tests), T019 (LoginForm te
 1. **MVP**: Fases 1–3 (US1) → demostrar registro y login con la cuenta nueva.
 2. **Incremental**: US2 (validaciones) → US3 (navegación) → US5 (responsive) → US4 (social).
 3. **Cierre**: Fase 8 con `npm run verify` en verde, capturas y tabla requisito → prueba para el PR.
+
+---
+
+## CR-01: Verificación del celular (2026-12-01)
+
+**Input**: spec.md (Change Request CR-01, Clarifications · CR-01), plan.md (CR-01), research.md
+R9–R14, data-model.md (CR-01), contracts/verification.md, contracts/ui-registro.md (CR-01).
+
+**Tests**: OBLIGATORIAS (TDD). Cada `it(...)` empieza con el ID (FR-0xx o US6-x).
+
+### Phase 9: Dominio y aplicación (bloqueante)
+
+- [ ] T038 [P] Pruebas que fallen y luego `src/domain/password.ts`: política FR-005 (primera regla que falta, en orden longitud → mayúscula → número → símbolo; máximo 128) y `passwordStrength` FR-025 (0–2 Débil, 3 Media, 4 Fuerte, `null` vacío) (research.md R12; data-model.md `RegistrationRequest.password`)
+- [ ] T039 [P] Pruebas que fallen y luego `src/domain/phone.ts`: `normalizePhone` (sin espacios ni guiones), validación FR-023 (9 dígitos que empiezan en 9), formato `+51XXXXXXXXX` y `maskPhone` para la pantalla de verificación (research.md R13; data-model.md `RegistrationRequest.phone`)
+- [ ] T040 [P] Pruebas que fallen y luego `src/domain/verification.ts`: `MAX_ATTEMPTS`, `LOCK_MS`, `RESEND_MS`, `CODE_LENGTH`, `isCodeFormatValid`, `registerWrongCode`, `isLocked`, `lockRemainingMs`, `resendRemainingMs`, `resend` con `now` inyectado (FR-028, FR-029; data-model.md `VerificationState`)
+- [ ] T041 Actualizar `src/domain/registration.ts` y `validateRegistration` (campo `phone`, política nueva de contraseña) y sus pruebas en `validation.test.ts` (FR-001, FR-005, FR-023, US2-1); `DemoAccount.phone` opcional en `src/domain/auth.ts`; mensajes nuevos en `messages.ts`
+- [ ] T042 [P] Puerto `src/application/ports/SmsGateway.ts` y `checkAvailability` en `RegistrationGateway` (contracts/verification.md)
+- [ ] T043 Pruebas que fallen y luego `src/application/startRegistration.ts` (valida, normaliza, disponibilidad, envía código) y `src/application/confirmRegistration.ts` (verifica código y recién entonces registra) más `resendCode`; eliminar `register.ts` (FR-021, FR-024, FR-026, SC-007; research.md R9)
+- [ ] T044 [P] Pruebas que fallen y luego `src/infrastructure/SimulatedSmsGateway.ts` (FR-027: solo `123456`) y celular único en `InMemoryRegistrationGateway` (`checkAvailability` y `register` con `phone-taken`) (FR-024)
+- [ ] T045 [P] `loadDemoAccounts` acepta `phone` opcional válido; actualizar `src/test/registerStub.ts` con dobles de `startRegistration`, `confirmRegistration` y `resendCode`
+
+### Phase 10: Registro (US2, US4)
+
+- [ ] T046 [P] `TextField` con `startAdornment` opcional (prefijo "+51") y su prueba
+- [ ] T047 [P] Pruebas que fallen y luego `src/ui/features/register/PasswordStrength.tsx` (FR-025: texto y barra, `aria-live="polite"`, oculto con el campo vacío)
+- [ ] T048 Pruebas que fallen en `RegisterForm.test.tsx` y `registerReducer.test.ts`: US2-1 (6 mensajes), US2-4 (regla que falta), US2-10 (+51), US2-11 (celular inválido), US2-12 (celular repetido), US2-13 (indicador), US4-1 **[ELIMINA]** (sin Google, Apple ni separador), US1-1 (resultado `code-sent`); luego implementar en `registerReducer.ts`, `useRegisterForm.ts` y `RegisterForm.tsx` (borrador inicial para "Cambiar celular")
+
+### Phase 11: Verificación (US6)
+
+- [ ] T049 Pruebas que fallen de `src/ui/features/verification/verificationReducer.test.ts` (transiciones con el dominio de T040)
+- [ ] T050 Pruebas que fallen de `src/ui/features/verification/VerificationForm.test.tsx` con relojes falsos: US6-1 (título y número oculto), US6-2 (123456 → `onVerified`), US6-3 (formato no cuenta), US6-4 (intentos restantes), US6-5 (bloqueo 5 min con cuenta regresiva y desbloqueo), US6-6/US6-7 (reenviar a los 60 s con contador), US6-9 ("Cambiar celular"), doble clic, accesibilidad
+- [ ] T051 Implementar `verificationReducer.ts`, `useVerification.ts` (temporizador de 1 s), `VerificationForm.tsx` y su CSS con componentes y tokens existentes (FR-030) hasta pasar T049–T050
+- [ ] T052 `useRoute` con `/verificacion` y `replace` (pruebas en `useRoute.test.ts`); `App` con el registro pendiente y el borrador en memoria: registro → `/verificacion` → `/login`; acceso directo o recarga → `/registro` (US6-8, FR-031); "Cambiar celular" → `/registro` con borrador (US6-9, FR-032); `main.tsx` compone `SimulatedSmsGateway`
+- [ ] T053 Pruebas de integración en `App.test.tsx` con adaptadores reales en memoria y relojes falsos: flujo completo, celular repetido tras un registro verificado, cuenta inexistente antes de verificar (SC-007), login con la cuenta nueva, axe de `/verificacion`
+
+### Phase 12: Cierre
+
+- [ ] T054 [P] Actualizar `README.md` (ruta `/verificacion`, código simulado `123456`, `phone` opcional en `VITE_DEMO_USERS`) y `.env.example` si aplica
+- [ ] T055 `npm run verify` y validación manual de quickstart.md (escenarios 12–21)
+- [ ] T056 `/speckit-analyze` + converge: confirmar que spec, plan, tasks y código dicen lo mismo; registrar en `checklists/analysis.md`
+
+### Dependencias CR-01
+
+T038–T040 → T041 → T042–T045 → T046–T048 → T049–T053 → T054–T056. Dentro de cada tarea: prueba
+roja → implementación → refactor.
