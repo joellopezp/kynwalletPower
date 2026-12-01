@@ -18,6 +18,10 @@
   --danger-600: #c62828; /* 5.62:1: mensajes de error */
   --danger-50: #fdecea;
   --neutral-50: #f4f5f9;
+  --brand-50: #fff3ee; /* fondo de avisos informativos (002, research.md R6) */
+  --brand-100: #ffd9cb;
+  --success-700: #1b6b3a; /* 5.8:1 sobre --success-50: aviso de registro exitoso (002, R7) */
+  --success-50: #e8f5ec;
 
   /* Valores sin variable en Figma */
   --brand-gradient: linear-gradient(121.19deg, #ff8a65 0%, #ef5226 70.71%);

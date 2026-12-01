@@ -13,6 +13,8 @@ export type LoginState = {
   welcomeName: string | null;
   rememberMe: boolean;
   notice: string | null;
+  /** Aviso de registro exitoso (002, FR-013); desaparece al escribir. */
+  success: string | null;
 };
 
 export type LoginAction =
@@ -33,7 +35,19 @@ export const initialLoginState: LoginState = {
   welcomeName: null,
   rememberMe: false,
   notice: null,
+  success: null,
 };
+
+/** Estado inicial tras un registro exitoso: correo prellenado y aviso (002, FR-013). */
+export function createInitialLoginState(
+  options: { email?: string; success?: string } = {},
+): LoginState {
+  return {
+    ...initialLoginState,
+    values: { ...initialLoginState.values, email: options.email ?? '' },
+    success: options.success ?? null,
+  };
+}
 
 /** Errores visibles: solo los de campos ya tocados (FR-005). */
 function visibleErrors(values: LoginState['values'], touched: LoginState['touched']): FieldErrors {
@@ -53,6 +67,7 @@ export function loginReducer(state: LoginState, action: LoginAction): LoginState
         ...state,
         status: state.status === 'authError' ? 'editing' : state.status,
         authError: null,
+        success: null,
         values,
         fieldErrors: visibleErrors(values, state.touched),
       };

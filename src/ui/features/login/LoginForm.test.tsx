@@ -6,7 +6,7 @@ import { LoginForm } from './LoginForm';
 
 function setup(stub = createAuthStub()) {
   const user = userEvent.setup();
-  render(<LoginForm authenticate={stub.authenticate} />);
+  render(<LoginForm authenticate={stub.authenticate} onGoToRegister={() => {}} />);
   const email = screen.getByLabelText('Correo electrónico');
   const password = screen.getByLabelText('Contraseña');
   const submit = () => user.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
@@ -179,7 +179,7 @@ describe('LoginForm · US3 Validar los campos antes de enviar', () => {
 });
 
 describe('LoginForm · US5 Elementos del diseño fuera de alcance', () => {
-  it.each(['¿Olvidaste tu contraseña?', 'Google', 'Apple', 'Regístrate'])(
+  it.each(['¿Olvidaste tu contraseña?', 'Google', 'Apple'])(
     'US5-1: "%s" muestra el aviso y conserva los datos',
     async (name) => {
       const { user, stub, email, password } = setup();
@@ -260,5 +260,48 @@ describe('LoginForm · seguridad (FR-012)', () => {
 
     setItem.mockRestore();
     consoleSpies.forEach((spy) => spy.mockRestore());
+  });
+});
+
+describe('LoginForm · integración con el registro (002)', () => {
+  const SUCCESS = 'Tu cuenta se creó con éxito. Inicia sesión para continuar.';
+
+  function setupAfterRegister() {
+    const user = userEvent.setup();
+    const onGoToRegister = vi.fn();
+    render(
+      <LoginForm
+        authenticate={createAuthStub().authenticate}
+        onGoToRegister={onGoToRegister}
+        initialEmail="ana@example.test"
+        successMessage={SUCCESS}
+      />,
+    );
+    return { user, onGoToRegister };
+  }
+
+  it('002 US3-2: "Regístrate" pide ir al registro', async () => {
+    const { user, onGoToRegister } = setupAfterRegister();
+    await user.click(screen.getByRole('button', { name: 'Regístrate' }));
+    expect(onGoToRegister).toHaveBeenCalledOnce();
+  });
+
+  it('002 US1-7: correo prellenado, aviso de éxito y foco en la contraseña', () => {
+    setupAfterRegister();
+    expect(screen.getByRole('status')).toHaveTextContent(SUCCESS);
+    expect(screen.getByLabelText('Correo electrónico')).toHaveValue('ana@example.test');
+    expect(screen.getByLabelText('Contraseña')).toHaveFocus();
+  });
+
+  it('002 US1-6: el aviso de éxito desaparece al empezar a escribir', async () => {
+    const { user } = setupAfterRegister();
+    await user.type(screen.getByLabelText('Contraseña'), 'x');
+    expect(screen.queryByText(SUCCESS)).not.toBeInTheDocument();
+  });
+
+  it('sin registro previo no hay aviso de éxito y el foco no se mueve', () => {
+    render(<LoginForm authenticate={createAuthStub().authenticate} onGoToRegister={() => {}} />);
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Contraseña')).not.toHaveFocus();
   });
 });

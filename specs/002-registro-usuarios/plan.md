@@ -142,3 +142,17 @@ dos pantallas (8.5).
 |---|---|---|
 | Navegación propia con History API (`useRoute`) | El requisito pide la ruta `/login` y volver con "Atrás"; hoy la app no tiene rutas | Un router externo es una dependencia nueva para 2 rutas (7.4, IV); un estado sin URL no cumple FR-013/FR-014 ni US3-3 |
 | Tokens accesibles distintos a Figma (heredado de 001) | WCAG AA es obligatorio (8.4) | Ver `specs/001-login-billetera/research.md` R3 |
+
+## Implementation Notes (2026-12-01)
+
+- 188 pruebas en verde (77 nuevas); cobertura global: 98.8 % sentencias, 97.2 % ramas, 100 %
+  funciones y líneas.
+- `npm run verify`: lint, formato, tipos, pruebas, cobertura, build, licencias y secretos en
+  verde. `npm audit --audit-level=high` falla por vulnerabilidades **preexistentes** en
+  dependencias de desarrollo transitivas (`cross-spawn`, `minimatch`, `glob`, vía
+  `license-checker-rseidelsohn` y `secretlint`); esta feature no agrega ni cambia dependencias
+  (`package.json` y `package-lock.json` sin cambios). Se registra como deuda para 7.3.
+- En Windows con `core.autocrlf=true`, Prettier marca los archivos con CRLF del checkout; se
+  normalizaron a LF (sin cambios de contenido en git).
+- Textos del panel de marca tomados de la imagen del frame `04 · Registro` del enunciado (el MCP
+  de Figma no estaba conectado); pendientes de confirmar contra Figma (research.md R1).

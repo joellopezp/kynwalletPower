@@ -14,13 +14,30 @@ import styles from './LoginForm.module.css';
 
 type LoginFormProps = {
   authenticate: Authenticate;
+  onGoToRegister: () => void;
+  /** Correo recién registrado (002, FR-013). */
+  initialEmail?: string;
+  /** Aviso de registro exitoso (002, FR-013). */
+  successMessage?: string;
 };
 
-export function LoginForm({ authenticate }: LoginFormProps) {
-  const { state, change, blur, submit, logout, toggleRemember, showNotice } =
-    useLoginForm(authenticate);
+export function LoginForm({
+  authenticate,
+  onGoToRegister,
+  initialEmail,
+  successMessage,
+}: LoginFormProps) {
+  const { state, change, blur, submit, logout, toggleRemember, showNotice } = useLoginForm(
+    authenticate,
+    { email: initialEmail, success: successMessage },
+  );
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
+
+  // 002 US1-7: tras registrarse, el correo viene prellenado y el foco va a la contraseña.
+  useEffect(() => {
+    if (initialEmail) passwordRef.current?.focus();
+  }, [initialEmail]);
 
   // US2-4: tras credenciales incorrectas, el foco vuelve a la contraseña.
   useEffect(() => {
@@ -48,6 +65,8 @@ export function LoginForm({ authenticate }: LoginFormProps) {
         <h1 className={styles.title}>Bienvenido de nuevo</h1>
         <p className={styles.subtitle}>Ingresa a tu cuenta para continuar</p>
       </div>
+
+      {state.success && <Alert tone="success">{state.success}</Alert>}
 
       <TextField
         label="Correo electrónico"
@@ -108,7 +127,7 @@ export function LoginForm({ authenticate }: LoginFormProps) {
 
       <p className={styles.footer}>
         ¿No tienes cuenta?
-        <Button variant="link" onClick={notAvailable}>
+        <Button variant="link" onClick={onGoToRegister}>
           Regístrate
         </Button>
       </p>

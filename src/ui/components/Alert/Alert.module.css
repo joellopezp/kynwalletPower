@@ -1,9 +1,30 @@
 .alert {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   padding: 12px 16px;
   border-radius: var(--radius-control);
   font-size: 14px;
   font-weight: 500;
   line-height: 1.4;
+  animation: enter 200ms ease-out;
+}
+
+.icon {
+  display: grid;
+  flex-shrink: 0;
+  place-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: var(--neutral-0);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.message {
+  flex: 1;
 }
 
 .error {
@@ -11,7 +32,55 @@
   color: var(--danger-600);
 }
 
+.error .icon {
+  background: var(--danger-600);
+}
+
+.error .icon::before {
+  content: '!';
+}
+
 .info {
-  background: var(--neutral-50);
+  border: 1px solid var(--brand-100);
+  background: var(--brand-50);
   color: var(--neutral-900);
+}
+
+.info .icon {
+  background: var(--brand-700);
+}
+
+.info .icon::before {
+  content: 'i';
+}
+
+.success {
+  background: var(--success-50);
+  color: var(--success-700);
+}
+
+.success .icon {
+  background: var(--success-700);
+}
+
+.success .icon::before {
+  content: '✓';
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alert {
+    animation: none;
+  }
 }
