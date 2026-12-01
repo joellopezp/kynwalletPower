@@ -46,9 +46,9 @@ después. Cada requisito afectado lleva una etiqueta:
 | Etiqueta | Requisitos | Resumen |
 |---|---|---|
 | **MODIFICA** | FR-001, FR-005, FR-013, FR-021; US1-1, US2-1, US2-4 | Nuevo campo celular, contraseña más segura, el éxito llega tras verificar, la cuenta se crea al verificar |
-| **AGREGA** | FR-022 a FR-031; US2-10 a US2-13; US6 | Celular con prefijo y validación, celular único, indicador de fortaleza, pantalla `/verificacion` |
+| **AGREGA** | FR-022 a FR-032; US2-10 a US2-13; US6 | Celular con prefijo y validación, celular único, indicador de fortaleza, pantalla `/verificacion` |
 | **ELIMINA** | FR-015; US4 | Botones de registro con Google y Apple |
-| **AMBIGUO → clarify** | FR-024, FR-025, FR-029, FR-031 | Celular único sin backend, niveles de fortaleza, duración del bloqueo, acceso directo a `/verificacion` |
+| **AMBIGUO → clarify** | FR-024, FR-025, FR-029, FR-031 | Resuelto en Clarifications · CR-01 |
 
 ## Clarifications
 
@@ -62,6 +62,28 @@ después. Cada requisito afectado lleva una etiqueta:
   del formulario de inicio de sesión, que desaparece cuando el usuario empieza a escribir.
 - Q: ¿Al llegar al inicio de sesión, el correo registrado viene escrito? → A: Sí, el correo viene
   prellenado y el foco queda en el campo de contraseña.
+
+### Session 2026-12-01 · CR-01
+
+- Q: "El celular tiene que ser único": ¿cómo se valida sin backend, cuándo y con qué mensaje?
+  → A: Contra las cuentas existentes en memoria (las de demostración y las creadas en la sesión),
+  al presionar "Crear cuenta", antes de pasar a la verificación. Mensaje junto al campo: "Ya
+  existe una cuenta con este celular". Se compara el número normalizado (+51 y 9 dígitos).
+- Q: ¿Qué define cada nivel del indicador de fortaleza? → A: Se cuentan las 4 reglas de FR-005
+  (10 o más caracteres, mayúscula, número, símbolo). Débil: cumple 0 a 2; Media: cumple 3;
+  Fuerte: cumple las 4. "Fuerte" equivale a "contraseña aceptada". Con el campo vacío no se
+  muestra nivel.
+- Q: ¿Cuánto dura el bloqueo tras 3 códigos incorrectos y qué lo levanta? → A: 5 minutos, con
+  cuenta regresiva visible. Al terminar se habilitan 3 intentos nuevos. Reenviar el código no
+  levanta el bloqueo.
+- Q: ¿Qué pasa al abrir `/verificacion` sin registro pendiente o al recargar? → A: Se redirige a
+  `/registro`. Los datos pendientes viven solo en memoria y no se guardan en el navegador
+  (Constitución 5.3/5.4).
+- Q: ¿Cómo vuelve el usuario a corregir el celular? → A: Enlace "Cambiar celular" en
+  `/verificacion` que vuelve a `/registro` con los datos ya escritos (salvo las contraseñas, que
+  se vuelven a escribir); al reenviar el registro, los intentos empiezan de cero.
+- Decisión adicional (desarrollador): el envío del SMS queda detrás de un puerto propio para poder
+  reemplazar la simulación por un proveedor real en un backend sin cambiar la pantalla.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -149,11 +171,11 @@ verifica el mensaje junto a cada campo y que la cuenta no se crea.
     ejemplo "812345678" o "91234"), **When** el usuario sale del campo o envía el formulario,
     **Then** se muestra "Ingresa un celular válido de 9 dígitos que empiece en 9".
 12. **[AGREGA · CR-01]** **Given** un celular que ya pertenece a otra cuenta, **When** el usuario
-    envía el formulario, **Then** el registro no continúa y se muestra un mensaje junto al campo
-    celular [NEEDS CLARIFICATION: cómo se detecta sin backend y qué mensaje exacto].
+    envía el formulario, **Then** el registro no pasa a la verificación y se muestra "Ya existe
+    una cuenta con este celular" junto al campo celular.
 13. **[AGREGA · CR-01]** **Given** el usuario escribe en el campo contraseña, **When** cambia su
-    contenido, **Then** un indicador muestra la fortaleza "Débil", "Media" o "Fuerte" y se
-    actualiza en cada tecla [NEEDS CLARIFICATION: qué define cada nivel].
+    contenido, **Then** un indicador muestra la fortaleza "Débil" (0 a 2 reglas), "Media" (3
+    reglas) o "Fuerte" (las 4 reglas de FR-005) y se actualiza en cada tecla.
 
 ---
 
@@ -240,15 +262,20 @@ simulado `123456` y se verifica que el usuario llega a `/login` con el aviso de 
    crea.
 5. **Given** el usuario ingresó 3 códigos incorrectos, **When** se muestra el resultado del
    tercero, **Then** el campo y el botón "Verificar" quedan bloqueados y aparece "Intenta
-   nuevamente en unos minutos" [NEEDS CLARIFICATION: duración del bloqueo y qué lo levanta].
+   nuevamente en unos minutos" con una cuenta regresiva de 5 minutos; al terminar, se
+   habilitan 3 intentos nuevos. Reenviar el código no levanta el bloqueo.
 6. **Given** la pantalla de verificación recién abierta, **When** no han pasado 60 segundos,
    **Then** "Reenviar código" está deshabilitado y un contador visible indica los segundos
    restantes ("Reenviar código en 59 s").
 7. **Given** pasaron 60 segundos, **When** el usuario presiona "Reenviar código", **Then** se
    simula un nuevo envío, se anuncia "Te enviamos un nuevo código" y el contador vuelve a 60.
 8. **Given** el usuario abre `/verificacion` sin haber enviado un registro (o recargó la página),
-   **When** carga la ruta, **Then** el sistema actúa según lo decidido en clarify
-   [NEEDS CLARIFICATION: qué pasa con el acceso directo o la recarga].
+   **When** carga la ruta, **Then** el sistema lo redirige a `/registro`.
+9. **Given** la pantalla de verificación, **When** el usuario activa "Cambiar celular", **Then**
+   vuelve a `/registro` con nombre, correo y celular ya escritos (las contraseñas se vuelven a
+   escribir) y, al enviar de nuevo, los intentos empiezan de cero.
+10. **Given** un registro válido con un celular que ya existe, **When** el usuario presiona
+    "Crear cuenta", **Then** no se pasa a `/verificacion` (ver US2-12).
 
 ---
 
@@ -337,11 +364,11 @@ simulado `123456` y se verifica que el usuario llega a `/login` con el aviso de 
 - **FR-023** **[AGREGA · CR-01]**: El celular DEBE tener exactamente 9 dígitos y empezar en 9;
   espacios y guiones se ignoran.
 - **FR-024** **[AGREGA · CR-01]**: El sistema NO DEBE permitir registrar un celular que ya
-  pertenece a otra cuenta [NEEDS CLARIFICATION: cómo se valida sin backend, en qué momento y con
-  qué mensaje].
+  pertenece a otra cuenta. Se valida contra las cuentas en memoria al presionar "Crear cuenta",
+  antes de la verificación, con el mensaje "Ya existe una cuenta con este celular" junto al campo.
 - **FR-025** **[AGREGA · CR-01]**: El campo Contraseña DEBE mostrar un indicador de fortaleza
   (Débil / Media / Fuerte) que se actualiza mientras se escribe y que se anuncia a tecnologías de
-  asistencia [NEEDS CLARIFICATION: criterios de cada nivel].
+  asistencia: Débil (0 a 2 reglas de FR-005), Media (3) y Fuerte (4); sin nivel si está vacío.
 - **FR-026** **[AGREGA · CR-01]**: Tras un registro válido, el sistema DEBE llevar al usuario a
   `/verificacion`, donde ingresa un código de 6 dígitos "enviado por SMS" al celular registrado.
 - **FR-027** **[AGREGA · CR-01]**: El envío del SMS es simulado; el único código válido es
@@ -349,12 +376,15 @@ simulado `123456` y se verifica que el usuario llega a `/login` con el aviso de 
 - **FR-028** **[AGREGA · CR-01]**: "Reenviar código" DEBE estar deshabilitado durante 60 segundos
   desde el último envío, con un contador visible; al reenviar, el contador se reinicia.
 - **FR-029** **[AGREGA · CR-01]**: Tras 3 códigos incorrectos, el sistema DEBE bloquear el ingreso
-  de códigos y mostrar "Intenta nuevamente en unos minutos" [NEEDS CLARIFICATION: duración y
-  desbloqueo].
+  de códigos durante 5 minutos, con cuenta regresiva visible, y mostrar "Intenta nuevamente en
+  unos minutos". Al terminar, se habilitan 3 intentos nuevos; reenviar no desbloquea.
 - **FR-030** **[AGREGA · CR-01]**: La pantalla de verificación DEBE ser coherente con el registro:
   mismo panel de marca, tipografía, componentes y tokens, responsive y accesible (FR-016, FR-017).
-- **FR-031** **[AGREGA · CR-01]**: El acceso a `/verificacion` sin un registro pendiente DEBE
-  manejarse de forma segura [NEEDS CLARIFICATION: comportamiento esperado].
+- **FR-031** **[AGREGA · CR-01]**: El acceso a `/verificacion` sin un registro pendiente (incluida
+  una recarga) DEBE redirigir a `/registro`. Los datos pendientes NO DEBEN guardarse en el
+  navegador.
+- **FR-032** **[AGREGA · CR-01]**: `/verificacion` DEBE ofrecer "Cambiar celular", que vuelve a
+  `/registro` con nombre, correo y celular ya escritos.
 
 ### Key Entities
 
