@@ -197,8 +197,9 @@ verifica la distribución.
 - Contraseña cambiada después de confirmarla: la confirmación vuelve a validarse.
 - Contraseña de más de 128 caracteres: se muestra "La contraseña no puede superar 128
   caracteres".
-- Nombre de más de 80 caracteres o correo de más de 254 caracteres: se muestra un mensaje de
-  longitud máxima junto al campo.
+- Nombre de más de 80 caracteres: se muestra "El nombre no puede superar 80 caracteres".
+- Correo de más de 254 caracteres: se considera inválido, con el mismo criterio y mensaje que el
+  inicio de sesión.
 - Varios clics seguidos en "Crear cuenta": solo se procesa un registro.
 - El servicio de registro no está disponible: se muestra un mensaje general "No pudimos crear tu
   cuenta. Intenta más tarde." sin revelar detalles internos y conservando los datos.

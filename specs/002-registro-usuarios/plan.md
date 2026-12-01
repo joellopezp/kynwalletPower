@@ -1,0 +1,144 @@
+# Implementation Plan: Pantalla de Registro de Usuarios de KynWallet
+
+**Branch**: `feature/registro-joel-lopez` | **Date**: 2026-12-01 | **Spec**: [spec.md](./spec.md)
+
+**Input**: Feature specification from `/specs/002-registro-usuarios/spec.md`
+
+## Summary
+
+Pantalla de registro solo-cliente de KynWallet, fiel al frame de Figma `04 · Registro` (nodo
+`31:2`), construida sobre el stack, la arquitectura y los componentes de `001-login-billetera`.
+El usuario ingresa nombre completo, correo, contraseña y confirmación, acepta los términos y crea
+una cuenta que queda disponible en memoria para iniciar sesión mientras la página siga abierta.
+Tras el registro se navega a `/login` con un aviso de éxito y el correo prellenado.
+
+Enfoque técnico:
+
+- **Dominio**: nuevas reglas `validateRegistration` que **reutilizan** las reglas de correo y
+  contraseña del login (una sola fuente, Principio IV) y nuevos textos en `messages.ts`.
+- **Aplicación**: caso de uso `register` con el puerto `RegistrationGateway` (DIP).
+- **Infraestructura**: `InMemoryRegistrationGateway` que comparte la misma lista de cuentas que
+  `InMemoryAuthGateway`, para que la cuenta creada sirva en el login sin modificar el gateway
+  de autenticación (Principio II, abierto/cerrado).
+- **UI**: feature `register` (formulario, reducer y hook, mismo patrón que login), navegación
+  mínima `/login` ↔ `/registro` con la History API **sin agregar librerías**, y extensiones
+  pequeñas a componentes existentes (`BrandPanel` con textos por props, `Checkbox` con error,
+  `Alert` con tono de éxito).
+- **TDD**: cada historia empieza con pruebas que fallan, nombradas con el ID del escenario o
+  requisito (`US2-5`, `FR-012`).
+
+## Technical Context
+
+**Language/Version**: TypeScript 5.9 (`strict`), Node.js ≥ 20 LTS para herramientas
+
+**Primary Dependencies**: React 19, Vite 8, `@fontsource-variable/inter` (sin dependencias nuevas)
+
+**Storage**: N/A. Cuentas en memoria durante la sesión de la página (Clarificación 1)
+
+**Testing**: Vitest 5, React Testing Library, `@testing-library/user-event`, jsdom, `axe-core`
+(helper `src/test/a11y.ts`), `@vitest/coverage-v8` con umbral 80 %
+
+**Target Platform**: Navegadores modernos, de 320 px a escritorio
+
+**Project Type**: Aplicación web de página única (SPA), solo frontend
+
+**Performance Goals**: errores de validación en < 1 s (SC-006); registro simulado con espera de
+1 s, igual que el login
+
+**Constraints**: sin backend ni base de datos; sin librerías nuevas; WCAG 2.1 AA; la contraseña
+nunca en URL, logs ni almacenamiento del navegador; sin scroll horizontal desde 320 px
+
+**Scale/Scope**: 1 pantalla nueva (registro), 1 pantalla modificada (login: aviso de éxito,
+correo prellenado y enlace "Regístrate"), 2 rutas
+
+## Constitution Check
+
+*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+
+| Principio / Regla | Cumplimiento en el diseño | Estado |
+|---|---|---|
+| I. TDD | Por cada historia: prueba roja → implementación → refactor. Orden: dominio → caso de uso → adaptador → reducer → componentes → App | ✅ |
+| II. SOLID | `RegistrationGateway` separado de `AuthGateway` (ISP); el caso de uso recibe el puerto inyectado (DIP); `BrandPanel`, `Checkbox` y `Alert` se extienden por props con valores por defecto que no cambian el login (OCP) | ✅ |
+| III. Clean Architecture | Reglas de registro en `domain/`; caso de uso en `application/`; adaptador en `infrastructure/`; la UI solo conoce el caso de uso. ESLint ya verifica la dirección de dependencias | ✅ |
+| IV. DRY/KISS/YAGNI | Se reutilizan `normalizeEmail`, `isValidEmail` y las reglas de contraseña; la constante de 80 caracteres del nombre se mueve al dominio para que la usen el registro y `loadDemoAccounts`. Navegación con History API en lugar de un router (2 rutas) | ✅ |
+| V. Seguridad | Validación en el límite (UI y caso de uso); mensajes sin detalles internos; el correo prellenado viaja en `history.state`, no en la URL; nada se persiste ni se registra | ✅ |
+| VI. BRD/ARD | No existen documentos BRD/ARD para esta feature; el mensaje del Área de Negocio y el PDF del laboratorio actúan como requerimiento | ✅ N/A |
+| 7. Dependencias | Ninguna dependencia nueva | ✅ |
+| 8.1 Pruebas | Unitarias (dominio, caso de uso, adaptador, reducer, navegación) e integración (formulario, App con ambas rutas); cobertura ≥ 80 % | ✅ |
+| 8.2 Convenciones | ESLint + Prettier + `tsc --noEmit` (incluidos en `npm run verify`) | ✅ |
+| 8.3 Documentación | README actualizado (rutas y flujo de registro); contratos en `contracts/` | ✅ |
+| 8.4 Accesibilidad AA | Errores asociados con `aria-describedby`, foco al primer error, avisos con `role="status"`/`alert`, prueba axe por vista | ✅ |
+| 8.5 Reutilización | Se reutilizan TextField, PasswordField, Checkbox, Button, SocialButton, Divider, Alert, BrandPanel y el layout de pantalla | ✅ |
+| 8.6 Sistema de diseño | Mismos tokens de Figma y tokens accesibles de 001; nuevo token de éxito con contraste AA | ⚠️ los tokens accesibles siguen pendientes de aprobación de diseño (heredado de 001) |
+| 9.2 Trazabilidad | Pruebas y tareas referencian US/FR; el PR incluirá la tabla requisito → prueba | ✅ |
+| 9.4 Controles | `npm run verify` debe pasar antes del PR | ✅ |
+
+**Resultado del gate**: APROBADO. Única observación heredada: tokens accesibles pendientes de
+aprobación de diseño (8.6), igual que en 001.
+
+**Re-check post-diseño (Phase 1)**: data-model, contratos y quickstart no agregan dependencias ni
+capas; se mantiene el resultado.
+
+## Project Structure
+
+### Documentation (this feature)
+
+```text
+specs/002-registro-usuarios/
+├── plan.md                         # Este archivo
+├── research.md                     # Phase 0
+├── data-model.md                   # Phase 1
+├── quickstart.md                   # Phase 1
+├── contracts/
+│   ├── registration-gateway.md     # Puerto de registro y caso de uso
+│   └── ui-registro.md              # Contrato observable de la UI y navegación
+├── checklists/
+│   └── requirements.md
+└── tasks.md                        # Phase 2 (/speckit-tasks)
+```
+
+### Source Code (repository root)
+
+```text
+src/
+├── main.tsx                         # MOD: crea la lista compartida de cuentas e inyecta register
+├── App.tsx                          # MOD: elige la pantalla según la ruta
+├── domain/
+│   ├── auth.ts                      # (sin cambios)
+│   ├── registration.ts              # NUEVO: RegistrationRequest, NewAccount, RegistrationResult
+│   ├── validation.ts                # MOD: validateRegistration + NAME_MAX_LENGTH (reutiliza reglas)
+│   └── messages.ts                  # MOD: textos del registro
+├── application/
+│   ├── ports/RegistrationGateway.ts # NUEVO
+│   └── register.ts                  # NUEVO: caso de uso
+├── infrastructure/
+│   ├── InMemoryRegistrationGateway.ts # NUEVO: agrega a la lista compartida
+│   └── loadDemoAccounts.ts          # MOD: usa NAME_MAX_LENGTH del dominio
+└── ui/
+    ├── navigation/
+    │   └── useRoute.ts              # NUEVO: /login ↔ /registro con History API
+    ├── components/
+    │   ├── Alert/                   # MOD: tono "success"
+    │   └── Checkbox/                # MOD: label ReactNode, error y ref opcionales
+    ├── layout/
+    │   ├── BrandPanel/              # MOD: título y subtítulo por props (por defecto los del login)
+    │   └── AuthLayout/              # NUEVO (movido desde features/login/LoginScreen)
+    └── features/
+        ├── login/                   # MOD: enlace "Regístrate", aviso de éxito, correo prellenado
+        └── register/                # NUEVO
+            ├── RegisterForm.tsx
+            ├── RegisterForm.module.css
+            ├── registerReducer.ts
+            └── useRegisterForm.ts
+```
+
+**Structure Decision**: se mantiene el proyecto único de frontend y las pruebas junto al código
+(`*.test.ts(x)`), como en 001. `LoginScreen` pasa a `ui/layout/AuthLayout` porque ahora lo usan
+dos pantallas (8.5).
+
+## Complexity Tracking
+
+| Violación / desviación | Por qué es necesaria | Alternativa más simple rechazada porque |
+|---|---|---|
+| Navegación propia con History API (`useRoute`) | El requisito pide la ruta `/login` y volver con "Atrás"; hoy la app no tiene rutas | Un router externo es una dependencia nueva para 2 rutas (7.4, IV); un estado sin URL no cumple FR-013/FR-014 ni US3-3 |
+| Tokens accesibles distintos a Figma (heredado de 001) | WCAG AA es obligatorio (8.4) | Ver `specs/001-login-billetera/research.md` R3 |
