@@ -156,3 +156,76 @@ dos pantallas (8.5).
   normalizaron a LF (sin cambios de contenido en git).
 - Fidelidad verificada con el MCP de Figma sobre el frame `04 · Registro` (research.md R1):
   textos y medidas coinciden; se ajustaron los placeholders.
+
+## CR-01: Verificación del celular (2026-12-01)
+
+**Input**: spec.md, sección "Change Request CR-01" y "Clarifications · CR-01".
+
+### Resumen del cambio técnico
+
+- **Flujo nuevo en dos pasos**: "Crear cuenta" ya no crea la cuenta. El caso de uso
+  `startRegistration` valida, normaliza, comprueba que correo y celular estén libres y pide el
+  envío del código. El caso de uso `confirmRegistration` verifica el código y recién entonces
+  crea la cuenta (FR-021, SC-007).
+- **SMS detrás de un puerto**: `SmsGateway` (`sendCode`, `verifyCode`). Hoy lo implementa
+  `SimulatedSmsGateway` (código válido `123456`, espera simulada). Un proveedor real (Twilio
+  Verify, AWS SNS) se conectaría desde un backend sin cambiar dominio, casos de uso ni UI
+  (research.md R10).
+- **Reglas en el dominio**: política de contraseña y fortaleza (`password.ts`), celular
+  (`phone.ts`) y reglas de intentos, bloqueo y reenvío (`verification.ts`) con el tiempo
+  inyectado (`now`) para probarlas sin esperar.
+- **Ruta `/verificacion`**: el registro pendiente vive solo en el estado de `App` (memoria). Sin
+  registro pendiente, `/verificacion` redirige a `/registro` con `history.replaceState`
+  (FR-031). "Cambiar celular" vuelve a `/registro` con un borrador (nombre, correo, celular).
+- **UI**: `RegisterForm` suma el campo Celular con prefijo "+51" y el indicador de fortaleza, y
+  pierde los botones de Google y Apple. Nueva feature `verification` (formulario, reducer y hook)
+  con contador de reenvío y cuenta regresiva de bloqueo, usando `AuthLayout`, `TextField`,
+  `Button` y `Alert` (FR-030).
+- **Sin dependencias nuevas.**
+
+### Constitution Check (CR-01)
+
+| Principio | Cumplimiento | Estado |
+|---|---|---|
+| I. TDD | Reglas de dominio, casos de uso, adaptadores, reducers y pantallas empiezan con pruebas rojas; los temporizadores se prueban con relojes falsos | ✅ |
+| II. SOLID | `SmsGateway` separado de `RegistrationGateway` (ISP); casos de uso con puertos inyectados (DIP); `TextField` gana `startAdornment` opcional sin romper usos (OCP) | ✅ |
+| III. Clean Architecture | Intentos, bloqueo, reenvío y política de contraseña en `domain/`; la UI solo muestra el estado | ✅ |
+| IV. DRY/KISS/YAGNI | Un solo lugar por regla; el login mantiene su validación (no se duplica la política del registro) | ✅ |
+| V. Seguridad | El código y la contraseña nunca en URL, almacenamiento ni logs; registro pendiente solo en memoria; bloqueo tras 3 intentos; mensajes sin detalles internos | ✅ |
+| 8.4 Accesibilidad | Indicador de fortaleza y contadores anunciados con `aria-live`; foco al primer error; prueba axe de la nueva pantalla | ✅ |
+| 8.6 Sistema de diseño | Pantalla sin diseño en Figma construida solo con componentes y tokens existentes | ✅ |
+| 9.2 Trazabilidad | Pruebas nombradas con FR-022 a FR-032 y US6-x; cada requisito marcado MODIFICA/AGREGA/ELIMINA | ✅ |
+
+**Resultado del gate**: APROBADO.
+
+### Estructura (cambios)
+
+```text
+src/domain/
+├── password.ts          # NUEVO: política de registro (FR-005) y fortaleza (FR-025)
+├── phone.ts             # NUEVO: normalización y validación del celular (FR-022, FR-023)
+├── verification.ts      # NUEVO: intentos, bloqueo 5 min, reenvío 60 s (FR-028, FR-029)
+├── registration.ts      # MOD: phone en solicitud y cuenta; resultados de inicio y confirmación
+└── validation.ts        # MOD: validateRegistration usa password.ts y phone.ts
+src/application/
+├── ports/SmsGateway.ts  # NUEVO
+├── ports/RegistrationGateway.ts  # MOD: checkAvailability
+├── startRegistration.ts # NUEVO (reemplaza register.ts)
+└── confirmRegistration.ts # NUEVO
+src/infrastructure/
+├── SimulatedSmsGateway.ts        # NUEVO
+└── InMemoryRegistrationGateway.ts # MOD: celular único
+src/ui/
+├── navigation/useRoute.ts         # MOD: ruta /verificacion y replace
+├── components/TextField/          # MOD: startAdornment (+51)
+├── features/register/             # MOD: celular, fortaleza, sin Google/Apple
+│   └── PasswordStrength.tsx       # NUEVO
+└── features/verification/         # NUEVO: VerificationForm, reducer, hook
+```
+
+### Complexity Tracking (CR-01)
+
+| Decisión | Por qué | Alternativa rechazada |
+|---|---|---|
+| Dos casos de uso (iniciar y confirmar) en vez de uno | La cuenta solo puede crearse tras verificar (FR-021); cada caso de uso tiene una responsabilidad | Un caso de uso con un flag de paso mezclaría responsabilidades (2.1) |
+| Puerto `SmsGateway` aunque el envío sea simulado | Riesgos pidió validar identidad; un proveedor real exigirá backend y no debe tocar la UI | Comparar el código directamente en la UI pondría una regla de negocio en presentación (3.3) |

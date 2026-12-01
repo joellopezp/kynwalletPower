@@ -37,3 +37,13 @@ accesibles, no clases CSS.
 - Cada navegación agrega una entrada al historial; "Atrás" vuelve a la pantalla anterior.
 - El correo del aviso de éxito nunca aparece en la URL.
 - El título del documento cambia: "Crea tu cuenta · KynWallet" / "Inicia sesión · KynWallet".
+
+## CR-01 (2026-12-01)
+
+- **AGREGA** `textbox` "Celular" (`type="tel"`, `inputmode="numeric"`, `autocomplete="tel-national"`)
+  con el prefijo visible "+51" asociado a la etiqueta, entre "Correo electrónico" y "Contraseña".
+- **AGREGA** indicador "Seguridad de la contraseña: Débil | Media | Fuerte" bajo "Contraseña"
+  (`aria-live="polite"`), oculto con el campo vacío.
+- **ELIMINA** el separador "o regístrate con" y los botones "Google" y "Apple".
+- **MODIFICA** "Crear cuenta": un registro válido navega a `/verificacion` (ver
+  `contracts/verification.md`), ya no a `/login`.

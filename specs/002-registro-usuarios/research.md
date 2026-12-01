@@ -103,3 +103,63 @@
 - **Alternatives considered**: un componente nuevo solo para términos (duplicaría Checkbox).
 - **Nota**: "términos y condiciones" se resalta visualmente pero no es un enlace, porque la
   página de términos está fuera de alcance (evita un enlace roto).
+
+## R9. Momento de creación de la cuenta (CR-01)
+
+- **Decision**: la cuenta se crea en `confirmRegistration`, después del código correcto. En
+  `startRegistration` solo se comprueba disponibilidad de correo y celular y se envía el código.
+  `register` vuelve a comprobar ambos al crear (otro registro pudo ocupar el dato mientras
+  tanto).
+- **Rationale**: FR-021 y SC-007: ninguna cuenta sin verificación.
+- **Alternatives considered**: crear la cuenta "inactiva" y activarla al verificar (estado extra
+  sin requisito, YAGNI).
+
+## R10. Simulación del SMS y camino a producción (CR-01)
+
+- **Decision**: puerto `SmsGateway { sendCode(phone); verifyCode(phone, code) }` implementado por
+  `SimulatedSmsGateway` (código `123456`, espera de 1 s). La verificación del código ocurre en el
+  adaptador, no en la UI.
+- **Rationale**: FR-027; un proveedor real (Twilio Verify, AWS SNS) requiere credenciales que no
+  pueden vivir en una app solo-cliente (5.3). Con el puerto, producción solo agrega un adaptador
+  HTTP hacia un backend propio.
+- **Alternatives considered**: enviar SMS reales desde el navegador (expone secretos);
+  comparar `123456` en el componente (regla de negocio en la UI, 3.3).
+
+## R11. Intentos, bloqueo y reenvío (CR-01)
+
+- **Decision**: funciones puras en `domain/verification.ts` con `now` inyectado:
+  `MAX_ATTEMPTS = 3`, `LOCK_MS = 5 min`, `RESEND_MS = 60 s`, `CODE_LENGTH = 6`. Un código con
+  formato inválido no cuenta como intento. Al vencer el bloqueo se reinician los intentos.
+  Reenviar reinicia el contador de 60 s pero no el bloqueo.
+- **Rationale**: Clarificación 3 (A), FR-028, FR-029; probables con relojes falsos.
+- **Alternatives considered**: lógica de tiempos dentro del hook de React (no comprobable de forma
+  aislada y mezcla capas).
+
+## R12. Política y fortaleza de contraseña (CR-01)
+
+- **Decision**: `domain/password.ts` con 4 reglas (longitud ≥ 10, mayúscula, número, símbolo) y
+  máximo 128. El mensaje de error nombra la primera regla que falta, en ese orden. La fortaleza
+  cuenta reglas cumplidas: 0–2 Débil, 3 Media, 4 Fuerte (Clarificación 2). "Símbolo" = cualquier
+  carácter que no sea letra ni número. El login no cambia (cuentas existentes).
+- **Rationale**: FR-005, FR-025; una sola fuente para validación e indicador.
+- **Alternatives considered**: librería de fortaleza (`zxcvbn`): dependencia pesada y no
+  coincide con la política pedida.
+
+## R13. Celular (CR-01)
+
+- **Decision**: `domain/phone.ts`: se quitan espacios y guiones, se exigen 9 dígitos que empiezan
+  en 9 y se guarda como `+51XXXXXXXXX`. El prefijo se muestra fijo como "+51" al inicio del campo
+  (solo Perú en esta versión, supuesto de la spec). Unicidad contra las cuentas en memoria
+  (Clarificación 1). Las cuentas de demostración pueden declarar `phone` opcional en
+  `VITE_DEMO_USERS`.
+- **Rationale**: FR-022 a FR-024.
+- **Alternatives considered**: selector de países (sin requisito; la validación es peruana).
+
+## R14. Estado entre registro y verificación (CR-01)
+
+- **Decision**: `App` guarda en estado de React el registro pendiente y el borrador para "Cambiar
+  celular". `useRoute` suma `replace` para redirigir sin dejar `/verificacion` en el historial.
+- **Rationale**: Clarificación 4 (A): nada de datos personales ni contraseñas en
+  `sessionStorage`/`localStorage` (5.3/5.4); una recarga vuelve a `/registro`.
+- **Alternatives considered**: `history.state` (dejaría la contraseña en el historial del
+  navegador); `sessionStorage` (persistencia de datos sensibles).

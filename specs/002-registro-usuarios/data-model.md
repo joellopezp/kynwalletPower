@@ -69,3 +69,49 @@ submitting --result unavailable--> editing (formError, valores conservados)
 path: '/login' | '/registro'     # '/' y rutas desconocidas → '/login'
 state: { registeredEmail?: string }   # en history.state, nunca en la URL
 ```
+
+## CR-01: cambios en el modelo (2026-12-01)
+
+### RegistrationRequest **[MODIFICA]**
+
+| Campo | Cambio | Reglas | Mensajes |
+|---|---|---|---|
+| `phone` | **AGREGA** | Sin espacios ni guiones: 9 dígitos que empiezan en 9 (FR-023) | "Ingresa tu celular" / "Ingresa un celular válido de 9 dígitos que empiece en 9" / "Ya existe una cuenta con este celular" |
+| `password` | **MODIFICA** | 10 a 128 caracteres, mayúscula, número y símbolo (FR-005) | "La contraseña debe tener al menos 10 caracteres" / "Incluye al menos una mayúscula" / "Incluye al menos un número" / "Incluye al menos un símbolo" / "La contraseña no puede superar 128 caracteres" |
+
+### NewAccount y DemoAccount **[MODIFICA]**
+
+`NewAccount` agrega `phone` (`+51XXXXXXXXX`). `DemoAccount.phone` es opcional (cuentas de
+demostración anteriores al cambio).
+
+### PasswordStrength **[AGREGA]**
+
+`'weak' | 'medium' | 'strong' | null` (null con el campo vacío). Textos: Débil / Media / Fuerte.
+
+### StartRegistrationResult **[AGREGA]**
+
+| Variante | Efecto |
+|---|---|
+| `{ kind: 'code-sent', pending: NewAccount }` | Navegar a `/verificacion` |
+| `{ kind: 'email-taken' }` | Error en correo |
+| `{ kind: 'phone-taken' }` | Error en celular |
+| `{ kind: 'unavailable' }` | Error general |
+
+### ConfirmRegistrationResult **[AGREGA]**
+
+`success` (con `email`) · `invalid-code` · `email-taken` · `phone-taken` · `unavailable`.
+
+### VerificationState (dominio) **[AGREGA]**
+
+```text
+failedAttempts: 0..3
+lockedUntil: instante | null      # ahora + 5 min al tercer fallo
+lastSentAt: instante              # para el contador de reenvío de 60 s
+```
+
+Transiciones: `wrongCode` suma un intento y bloquea al llegar a 3; al vencer el bloqueo,
+`failedAttempts` vuelve a 0; `resend` actualiza `lastSentAt` y no toca el bloqueo.
+
+### Route **[MODIFICA]**
+
+`path` agrega `'/verificacion'`. El registro pendiente no viaja en la ruta: vive en `App`.

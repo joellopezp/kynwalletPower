@@ -31,3 +31,18 @@ npm run dev            # http://localhost:5173/registro
 | 9 | "Google" o "Apple" | Aviso "Próximamente" | US4-1 |
 | 10 | "¿Ya tienes cuenta? Inicia sesión" y luego "Atrás" | Va a `/login` y vuelve a `/registro` | US3-1, US3-3 |
 | 11 | Ancho de 375 px y de 1440 px | Móvil: solo formulario. Escritorio: dos paneles | US5-1, US5-2 |
+
+## CR-01: validación manual
+
+| # | Escenario | Resultado esperado | Referencia |
+|---|---|---|---|
+| 12 | Celular "812345678" | "Ingresa un celular válido de 9 dígitos que empiece en 9" | US2-11 |
+| 13 | Escribir una contraseña poco a poco | El indicador pasa de Débil a Media a Fuerte | US2-13 |
+| 14 | Contraseña "Clave123456" (sin símbolo) | "Incluye al menos un símbolo" | US2-4 |
+| 15 | Registro válido | Va a `/verificacion`; la cuenta aún no existe | US1-1, US6-1 |
+| 16 | Código 111111 tres veces | Mensajes de intentos restantes y luego bloqueo de 5 min | US6-4, US6-5 |
+| 17 | Esperar 60 s | "Reenviar código" se habilita | US6-6, US6-7 |
+| 18 | Código 123456 | `/login` con aviso y correo prellenado | US6-2 |
+| 19 | Registrar otra vez el mismo celular | "Ya existe una cuenta con este celular" | US2-12 |
+| 20 | Abrir `/verificacion` directo o recargar | Redirige a `/registro` | US6-8 |
+| 21 | "Cambiar celular" | `/registro` con nombre, correo y celular escritos | US6-9 |
