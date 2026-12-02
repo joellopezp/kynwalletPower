@@ -27,6 +27,9 @@ ilustrativa) y un panel de formulario ("Crea tu cuenta", "Completa tus datos par
 campos Nombre completo, Correo electrónico, Contraseña y Confirmar contraseña con control de
 visibilidad, casilla "Acepto los términos y condiciones", botón "Crear cuenta", separador
 "o regístrate con", botones Google y Apple, y enlace "¿Ya tienes cuenta? Inicia sesión").
+**[CR-01]** El separador y los botones de Google y Apple del diseño ya no se implementan
+(FR-015 [ELIMINA]); se agrega el campo Celular. `/verificacion` no tiene frame en Figma y
+reutiliza el estilo del registro (FR-030).
 
 **Relación con otras features**: complementa `001-login-billetera`. Ambas pantallas comparten la
 identidad visual, las reglas de formato de correo y de longitud de contraseña, y el estilo de los

@@ -1,13 +1,17 @@
 import type { DemoAccount } from '@/domain/auth';
+import type { NewAccount } from '@/domain/registration';
 import { TEST_ACCOUNT } from '@/test/fixtures';
 import { InMemoryAuthGateway } from './InMemoryAuthGateway';
 import { InMemoryRegistrationGateway } from './InMemoryRegistrationGateway';
 
-const NEW_ACCOUNT: DemoAccount = {
+const NEW_ACCOUNT: NewAccount = {
   email: 'nuevo@example.test',
-  password: 'nueva-clave-01',
+  password: 'Nueva#clave01',
   displayName: 'Cliente Nuevo',
+  phone: '+51912345678',
 };
+
+const WITH_PHONE: DemoAccount = { ...TEST_ACCOUNT, phone: '+51987654321' };
 
 describe('InMemoryRegistrationGateway (contracts/registration-gateway.md)', () => {
   it('FR-020: sin configuración de cuentas responde unavailable', async () => {
@@ -54,5 +58,42 @@ describe('InMemoryRegistrationGateway (contracts/registration-gateway.md)', () =
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('FR-024 [AGREGA · CR-01]: un celular existente responde phone-taken al registrar', async () => {
+    const accounts = [WITH_PHONE];
+    const gateway = new InMemoryRegistrationGateway(accounts, { delayMs: 0 });
+    const result = await gateway.register({ ...NEW_ACCOUNT, phone: WITH_PHONE.phone ?? '' });
+    expect(result).toEqual({ kind: 'phone-taken' });
+    expect(accounts).toHaveLength(1);
+  });
+
+  describe('checkAvailability · CR-01', () => {
+    const gateway = new InMemoryRegistrationGateway([WITH_PHONE], { delayMs: 0 });
+
+    it('correo y celular libres → available', async () => {
+      await expect(gateway.checkAvailability(NEW_ACCOUNT.email, NEW_ACCOUNT.phone)).resolves.toBe(
+        'available',
+      );
+    });
+
+    it('FR-012: correo existente → email-taken', async () => {
+      await expect(
+        gateway.checkAvailability(TEST_ACCOUNT.email.toUpperCase(), NEW_ACCOUNT.phone),
+      ).resolves.toBe('email-taken');
+    });
+
+    it('FR-024: celular existente → phone-taken', async () => {
+      await expect(gateway.checkAvailability(NEW_ACCOUNT.email, '+51987654321')).resolves.toBe(
+        'phone-taken',
+      );
+    });
+
+    it('sin configuración → unavailable', async () => {
+      const empty = new InMemoryRegistrationGateway(null, { delayMs: 0 });
+      await expect(empty.checkAvailability(NEW_ACCOUNT.email, NEW_ACCOUNT.phone)).resolves.toBe(
+        'unavailable',
+      );
+    });
   });
 });

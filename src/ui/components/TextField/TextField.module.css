@@ -28,6 +28,14 @@
   box-shadow: var(--focus-ring);
 }
 
+.start {
+  padding-right: 10px;
+  border-right: 1.5px solid var(--neutral-300);
+  color: var(--neutral-900);
+  font-size: 15px;
+  font-weight: 600;
+}
+
 .input {
   flex: 1;
   min-width: 0;

@@ -1,5 +1,7 @@
 import type { LoginCredentials } from './auth';
 import { MESSAGES } from './messages';
+import { passwordPolicyError } from './password';
+import { validatePhone } from './phone';
 import type { RegistrationRequest } from './registration';
 
 export const EMAIL_MAX_LENGTH = 254;
@@ -65,14 +67,16 @@ function validateConfirmation(password: string, confirmPassword: string): string
 }
 
 /**
- * Reglas del registro (FR-003 a FR-007). Reutiliza las reglas de correo y contraseña del login
- * (research.md R2). Devuelve {} si la solicitud es válida.
+ * Reglas del registro (FR-003 a FR-007, FR-023). Reutiliza la regla de correo del login
+ * (research.md R2); la contraseña usa la política del registro de CR-01 (FR-005, R12).
+ * Devuelve {} si la solicitud es válida.
  */
 export function validateRegistration(request: RegistrationRequest): RegistrationErrors {
   const candidates: RegistrationErrors = {
     fullName: validateFullName(request.fullName),
     email: validateEmail(request.email),
-    password: validatePassword(request.password),
+    phone: validatePhone(request.phone),
+    password: passwordPolicyError(request.password),
     confirmPassword: validateConfirmation(request.password, request.confirmPassword),
     acceptedTerms: request.acceptedTerms ? undefined : MESSAGES.TERMS_REQUIRED,
   };

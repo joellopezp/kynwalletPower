@@ -38,3 +38,22 @@ describe('loadDemoAccounts', () => {
     expect(loadDemoAccounts(raw([valid, { ...valid, email: 'ANA@example.test' }]))).toBeNull();
   });
 });
+
+describe('loadDemoAccounts · celular opcional (CR-01, research.md R13)', () => {
+  const base = { email: 'ana@example.test', password: 'secreto-123', displayName: 'Ana' };
+
+  it('acepta un celular válido y lo guarda como +51XXXXXXXXX', () => {
+    const raw = JSON.stringify([{ ...base, phone: '912 345 678' }]);
+    expect(loadDemoAccounts(raw)?.[0]?.phone).toBe('+51912345678');
+  });
+
+  it('sin celular la cuenta sigue siendo válida', () => {
+    const accounts = loadDemoAccounts(JSON.stringify([base]));
+    expect(accounts).toHaveLength(1);
+    expect(accounts?.[0]).not.toHaveProperty('phone');
+  });
+
+  it.each([123, '812345678'])('un celular inválido (%j) invalida la configuración', (phone) => {
+    expect(loadDemoAccounts(JSON.stringify([{ ...base, phone }]))).toBeNull();
+  });
+});

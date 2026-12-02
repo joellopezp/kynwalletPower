@@ -11,14 +11,20 @@ Especificación, plan y tareas: [`specs/001-login-billetera/`](specs/001-login-b
 
 ## Rutas
 
-| Ruta        | Pantalla                                                                                    |
-| ----------- | ------------------------------------------------------------------------------------------- |
-| `/login`    | Inicio de sesión (también `/` y cualquier ruta desconocida)                                 |
-| `/registro` | Registro de usuarios. Al crear la cuenta vuelve a `/login` con aviso y el correo prellenado |
+| Ruta            | Pantalla                                                               |
+| --------------- | ---------------------------------------------------------------------- |
+| `/login`        | Inicio de sesión (también `/` y cualquier ruta desconocida)            |
+| `/registro`     | Registro: nombre, correo, celular (+51), contraseña segura y términos  |
+| `/verificacion` | Código de 6 dígitos "enviado por SMS" antes de crear la cuenta (CR-01) |
 
-Las cuentas creadas en `/registro` se guardan solo en memoria, junto a las de `VITE_DEMO_USERS`:
-sirven para iniciar sesión hasta que se recarga la página. Un correo ya existente no se puede
-registrar.
+Flujo (CR-01): `/registro` → `/verificacion` → `/login` con aviso y el correo prellenado. El SMS es
+**simulado**: el código válido es `123456`. "Reenviar código" se habilita a los 60 s y tras 3
+códigos incorrectos se bloquea el ingreso durante 5 minutos. Sin registro en curso (o al recargar),
+`/verificacion` vuelve a `/registro`.
+
+Las cuentas se crean solo después de verificar el celular y se guardan en memoria, junto a las de
+`VITE_DEMO_USERS`: sirven para iniciar sesión hasta que se recarga la página. Correo y celular no
+se pueden repetir.
 
 ## Requisitos
 
@@ -38,6 +44,7 @@ VITE_DEMO_USERS=[{"email":"tu.correo@example.com","password":"minimo-8-caractere
 ```
 
 - `password`: de 8 a 128 caracteres. `displayName`: de 1 a 80 caracteres. Los correos no se pueden repetir.
+- `phone` (opcional, CR-01): celular de 9 dígitos que empieza en 9, para probar "celular repetido".
 - `.env.local` no se versiona: la Constitución del proyecto (regla 5.3) prohíbe credenciales en el
   código fuente o en archivos versionados.
 - ⚠️ Al ser una aplicación solo-cliente, el valor de `VITE_DEMO_USERS` queda incluido en el bundle

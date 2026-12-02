@@ -12,4 +12,6 @@ export type DemoAccount = {
   email: string;
   password: string;
   displayName: string;
+  /** +51XXXXXXXXX. Opcional en cuentas anteriores a CR-01. */
+  phone?: string;
 };

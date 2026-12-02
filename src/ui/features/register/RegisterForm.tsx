@@ -1,39 +1,50 @@
 import { useRef, type FormEvent, type RefObject } from 'react';
-import type { Register } from '@/application/register';
+import type { StartRegistration } from '@/application/startRegistration';
 import { MESSAGES } from '@/domain/messages';
+import { PHONE_PREFIX } from '@/domain/phone';
+import type { NewAccount } from '@/domain/registration';
 import { Alert } from '@/ui/components/Alert/Alert';
 import { Button } from '@/ui/components/Button/Button';
 import { Checkbox } from '@/ui/components/Checkbox/Checkbox';
-import { Divider } from '@/ui/components/Divider/Divider';
 import { PasswordField } from '@/ui/components/PasswordField/PasswordField';
-import { SocialButton } from '@/ui/components/SocialButton/SocialButton';
 import { TextField } from '@/ui/components/TextField/TextField';
-import type { Field } from './registerReducer';
+import { PasswordStrength } from './PasswordStrength';
+import type { Field, RegisterDraft } from './registerReducer';
 import { useRegisterForm } from './useRegisterForm';
 import styles from './RegisterForm.module.css';
 
 type RegisterFormProps = {
-  register: Register;
-  onRegistered: (email: string) => void;
+  startRegistration: StartRegistration;
+  onCodeSent: (pending: NewAccount) => void;
   onGoToLogin: () => void;
+  /** Datos previos al volver desde /verificacion con "Cambiar celular" (FR-032). */
+  draft?: RegisterDraft;
 };
 
 /** Orden visual de los campos: define a cuál va el foco tras un envío con errores (R3). */
 const FOCUS_ORDER: readonly Field[] = [
   'fullName',
   'email',
+  'phone',
   'password',
   'confirmPassword',
   'acceptedTerms',
 ];
 
-export function RegisterForm({ register, onRegistered, onGoToLogin }: RegisterFormProps) {
-  const { state, change, toggleTerms, blur, showNotice, submit } = useRegisterForm(
-    register,
-    onRegistered,
+export function RegisterForm({
+  startRegistration,
+  onCodeSent,
+  onGoToLogin,
+  draft,
+}: RegisterFormProps) {
+  const { state, change, toggleTerms, blur, submit } = useRegisterForm(
+    startRegistration,
+    onCodeSent,
+    draft,
   );
   const fullNameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
+  const phoneRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const confirmPasswordRef = useRef<HTMLInputElement>(null);
   const acceptedTermsRef = useRef<HTMLInputElement>(null);
@@ -47,6 +58,7 @@ export function RegisterForm({ register, onRegistered, onGoToLogin }: RegisterFo
     const refs: Record<Field, RefObject<HTMLInputElement | null>> = {
       fullName: fullNameRef,
       email: emailRef,
+      phone: phoneRef,
       password: passwordRef,
       confirmPassword: confirmPasswordRef,
       acceptedTerms: acceptedTermsRef,
@@ -54,8 +66,6 @@ export function RegisterForm({ register, onRegistered, onGoToLogin }: RegisterFo
     refs[firstInvalid].current?.focus();
   };
 
-  // FR-015: el registro con Google o Apple llegará más adelante.
-  const comingSoon = () => showNotice(MESSAGES.COMING_SOON);
   const { values, fieldErrors } = state;
 
   return (
@@ -91,6 +101,22 @@ export function RegisterForm({ register, onRegistered, onGoToLogin }: RegisterFo
           onBlur={() => blur('email')}
         />
 
+        {/* CR-01 · FR-022, FR-023: celular con prefijo de país. */}
+        <TextField
+          label="Celular"
+          ref={phoneRef}
+          type="tel"
+          inputMode="numeric"
+          name="phone"
+          autoComplete="tel-national"
+          placeholder="912 345 678"
+          startAdornment={PHONE_PREFIX}
+          value={values.phone}
+          error={fieldErrors.phone}
+          onChange={(event) => change('phone', event.target.value)}
+          onBlur={() => blur('phone')}
+        />
+
         <PasswordField
           label="Contraseña"
           ref={passwordRef}
@@ -102,6 +128,7 @@ export function RegisterForm({ register, onRegistered, onGoToLogin }: RegisterFo
           onChange={(event) => change('password', event.target.value)}
           onBlur={() => blur('password')}
         />
+        <PasswordStrength password={values.password} />
 
         <PasswordField
           label="Confirmar contraseña"
@@ -134,14 +161,7 @@ export function RegisterForm({ register, onRegistered, onGoToLogin }: RegisterFo
         Crear cuenta
       </Button>
 
-      <Divider>o regístrate con</Divider>
-
-      <div className={styles.social}>
-        <SocialButton provider="Google" onClick={comingSoon} />
-        <SocialButton provider="Apple" onClick={comingSoon} />
-      </div>
-
-      {state.notice && <Alert tone="info">{state.notice}</Alert>}
+      {/* CR-01 · FR-015 [ELIMINA]: sin registro con Google ni Apple en esta versión. */}
 
       <p className={styles.footer}>
         ¿Ya tienes cuenta?

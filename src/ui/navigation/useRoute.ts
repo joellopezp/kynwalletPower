@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 
-export type Path = '/login' | '/registro';
+export type Path = '/login' | '/registro' | '/verificacion';
+
+const PATHS: readonly Path[] = ['/login', '/registro', '/verificacion'];
 
 /** Datos de navegación que no deben ir en la URL (FR-019). */
 export type RouteState = { registeredEmail?: string };
@@ -8,7 +10,7 @@ export type RouteState = { registeredEmail?: string };
 type Route = { path: Path; state: RouteState };
 
 function toPath(pathname: string): Path {
-  return pathname === '/registro' ? '/registro' : '/login';
+  return PATHS.find((path) => path === pathname) ?? '/login';
 }
 
 /** Valida history.state, que es una entrada externa (Constitución 5.1). */
@@ -37,5 +39,11 @@ export function useRoute() {
     setRoute({ path, state });
   }, []);
 
-  return { path: route.path, state: route.state, navigate };
+  /** Redirige sin dejar la ruta actual en el historial (CR-01, FR-031). */
+  const replace = useCallback((path: Path, state: RouteState = {}) => {
+    window.history.replaceState(state, '', path);
+    setRoute({ path, state });
+  }, []);
+
+  return { path: route.path, state: route.state, navigate, replace };
 }

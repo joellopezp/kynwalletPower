@@ -73,7 +73,10 @@
 - **Nota de despliegue**: el servidor de desarrollo de Vite ya sirve `index.html` para
   cualquier ruta, por lo que recargar en `/registro` funciona.
 
-## R6. Aviso "Próximamente" de Google y Apple
+## R6. Aviso "Próximamente" de Google y Apple · **Reemplazada por CR-01**
+
+> CR-01 (FR-015 [ELIMINA]) quitó los botones de Google y Apple; esta decisión queda solo como
+> historial. El tono `info` de `Alert` se sigue usando para "Te enviamos un nuevo código".
 
 - **Decision**: mostrar un aviso en la página con el componente `Alert` (tono `info`,
   `role="status"`) con el texto "Próximamente", igual que los avisos del login. Se mejora su

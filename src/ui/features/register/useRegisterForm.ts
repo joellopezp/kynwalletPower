@@ -1,16 +1,22 @@
 import { useCallback, useEffect, useReducer, useRef } from 'react';
-import type { Register } from '@/application/register';
+import type { StartRegistration } from '@/application/startRegistration';
+import type { NewAccount } from '@/domain/registration';
 import { validateRegistration } from '@/domain/validation';
 import {
-  initialRegisterState,
+  createInitialRegisterState,
   registerReducer,
   type Field,
   type FieldErrors,
+  type RegisterDraft,
   type TextField,
 } from './registerReducer';
 
-export function useRegisterForm(register: Register, onRegistered: (email: string) => void) {
-  const [state, dispatch] = useReducer(registerReducer, initialRegisterState);
+export function useRegisterForm(
+  startRegistration: StartRegistration,
+  onCodeSent: (pending: NewAccount) => void,
+  draft?: RegisterDraft,
+) {
+  const [state, dispatch] = useReducer(registerReducer, draft, createInitialRegisterState);
   const inFlight = useRef(false);
   const mounted = useRef(true);
 
@@ -31,28 +37,24 @@ export function useRegisterForm(register: Register, onRegistered: (email: string
 
   const blur = useCallback((field: Field) => dispatch({ type: 'blur', field }), []);
 
-  const showNotice = useCallback(
-    (message: string) => dispatch({ type: 'showNotice', message }),
-    [],
-  );
-
-  /** Valida y, si procede, registra. Devuelve los errores para que la vista gestione el foco. */
+  /** Valida y, si procede, inicia el registro. Devuelve los errores para gestionar el foco. */
   const submit = useCallback((): FieldErrors => {
-    // FR-011: un solo registro en curso.
+    // FR-011: un solo envío en curso.
     if (inFlight.current) return {};
     const errors = validateRegistration(state.values);
     dispatch({ type: 'submit' });
     if (Object.keys(errors).length > 0) return errors;
 
     inFlight.current = true;
-    void register(state.values).then((result) => {
+    void startRegistration(state.values).then((result) => {
       inFlight.current = false;
       if (!mounted.current) return;
       dispatch({ type: 'result', result });
-      if (result.kind === 'success') onRegistered(result.email);
+      // CR-01 (FR-026): la cuenta se crea después de verificar el celular.
+      if (result.kind === 'code-sent') onCodeSent(result.pending);
     });
     return {};
-  }, [register, onRegistered, state.values]);
+  }, [startRegistration, onCodeSent, state.values]);
 
-  return { state, change, toggleTerms, blur, showNotice, submit };
+  return { state, change, toggleTerms, blur, submit };
 }

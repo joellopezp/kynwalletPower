@@ -17,4 +17,22 @@ export const MESSAGES = {
   REGISTER_UNAVAILABLE: 'No pudimos crear tu cuenta. Intenta más tarde.',
   REGISTER_SUCCESS: 'Tu cuenta se creó con éxito. Inicia sesión para continuar.',
   COMING_SOON: 'Próximamente',
+  // CR-01: verificación del celular
+  PASSWORD_MIN_10: 'La contraseña debe tener al menos 10 caracteres',
+  PASSWORD_NEEDS_UPPER: 'Incluye al menos una mayúscula',
+  PASSWORD_NEEDS_NUMBER: 'Incluye al menos un número',
+  PASSWORD_NEEDS_SYMBOL: 'Incluye al menos un símbolo',
+  PHONE_REQUIRED: 'Ingresa tu celular',
+  PHONE_INVALID: 'Ingresa un celular válido de 9 dígitos que empiece en 9',
+  PHONE_TAKEN: 'Ya existe una cuenta con este celular',
+  CODE_FORMAT: 'Ingresa el código de 6 dígitos',
+  CODE_LOCKED: 'Intenta nuevamente en unos minutos',
+  CODE_RESENT: 'Te enviamos un nuevo código',
+  VERIFY_UNAVAILABLE: 'No pudimos verificar el código. Intenta más tarde.',
 } as const;
+
+/** US6-4: mensaje de código incorrecto con los intentos restantes. */
+export function wrongCodeMessage(attemptsLeft: number): string {
+  const plural = attemptsLeft === 1 ? 'intento' : 'intentos';
+  return `Código incorrecto. Te quedan ${attemptsLeft} ${plural}.`;
+}

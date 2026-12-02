@@ -1,0 +1,56 @@
+/* Sin frame en Figma: misma escala y espaciado que 04 · Registro (FR-030 · CR-01). */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.title {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--neutral-900);
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--neutral-600);
+}
+
+.phone {
+  color: var(--neutral-900);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.code input {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.5em;
+}
+
+.countdown {
+  display: block;
+  margin-top: 2px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin: 0;
+  font-size: 14px;
+  color: var(--neutral-600);
+}

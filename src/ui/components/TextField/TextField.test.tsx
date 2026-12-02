@@ -48,6 +48,20 @@ describe('TextField', () => {
     expect(screen.getByRole('button', { name: 'Extra' })).toBeInTheDocument();
   });
 
+  it('FR-022 (CR-01): muestra startAdornment antes del input y lo anuncia como descripción', () => {
+    render(<TextField label="Celular" value="" onChange={() => {}} startAdornment="+51" />);
+    const input = screen.getByLabelText('Celular');
+    expect(screen.getByText('+51')).toBeVisible();
+    expect(input).toHaveAccessibleDescription('+51');
+  });
+
+  it('FR-022 (CR-01): con prefijo y error, la descripción incluye ambos', () => {
+    render(
+      <TextField label="Celular" value="" onChange={() => {}} startAdornment="+51" error="Mal" />,
+    );
+    expect(screen.getByLabelText('Celular')).toHaveAccessibleDescription('+51 Mal');
+  });
+
   it('US3-5: con error marca aria-invalid y lo vincula con aria-describedby', () => {
     render(
       <TextField label="Correo" value="" onChange={() => {}} error="Ingresa un correo válido" />,

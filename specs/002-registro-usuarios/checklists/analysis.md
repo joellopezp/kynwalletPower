@@ -38,3 +38,35 @@ calidad exigidos por la constitución 9.4).
 
 Sin conflictos. TDD reflejado en el orden de tareas (pruebas antes que implementación); sin
 dependencias nuevas; controles de `npm run verify` en T036.
+
+## CR-01 · Analyze y converge (2026-12-01)
+
+Comparación de spec, plan, tasks y código tras implementar el cambio.
+
+| ID | Categoría | Severidad | Hallazgo | Resolución |
+|---|---|---|---|---|
+| C1 | Inconsistencia | MEDIA | research.md R6 seguía describiendo el aviso "Próximamente" de Google/Apple | Marcada como reemplazada por CR-01 |
+| C2 | Inconsistencia | BAJA | La descripción del diseño en spec.md mencionaba los botones sociales | Nota CR-01 agregada |
+| C3 | Ambigüedad | — | "Celular único", fortaleza, bloqueo y acceso directo a `/verificacion` | Resueltas en Clarifications · CR-01; sin `[NEEDS CLARIFICATION]` pendientes |
+| C4 | Cobertura | — | Todos los requisitos nuevos o modificados tienen prueba | Ver tabla |
+
+### Cobertura CR-01 (requisito → prueba)
+
+| Requisito | Marca | Pruebas |
+|---|---|---|
+| FR-001 | MODIFICA | `RegisterForm.test.tsx` · FR-001 |
+| FR-005 | MODIFICA | `password.test.ts`, `validation.test.ts`, `RegisterForm.test.tsx` · US2-4 |
+| FR-013 / FR-021 | MODIFICA | `registration.test.ts` (no crea antes de verificar), `App.test.tsx` · US6-2, US1-8, SC-007 |
+| FR-015 | ELIMINA | `RegisterForm.test.tsx` · US4-1 |
+| FR-022 / FR-023 | AGREGA | `phone.test.ts`, `TextField.test.tsx`, `RegisterForm.test.tsx` · US2-10, US2-11 |
+| FR-024 | AGREGA | `InMemoryRegistrationGateway.test.ts`, `registerReducer.test.ts`, `App.test.tsx` · US2-12 |
+| FR-025 | AGREGA | `password.test.ts`, `PasswordStrength.test.tsx`, `RegisterForm.test.tsx` · US2-13 |
+| FR-026 / FR-027 | AGREGA | `registration.test.ts`, `SimulatedSmsGateway.test.ts`, `VerificationForm.test.tsx` |
+| FR-028 | AGREGA | `verification.test.ts`, `VerificationForm.test.tsx` · US6-6, US6-7 |
+| FR-029 | AGREGA | `verification.test.ts`, `VerificationForm.test.tsx` · US6-5 |
+| FR-030 | AGREGA | `VerificationForm.test.tsx` y `App.test.tsx` (axe) |
+| FR-031 | AGREGA | `useRoute.test.ts`, `App.test.tsx` · US6-8 |
+| FR-032 | AGREGA | `registerReducer.test.ts`, `RegisterForm.test.tsx`, `App.test.tsx` · US6-9 |
+
+**Converge**: no quedan tareas sin implementar (T038–T056 completas); no se agregaron tareas nuevas.
+

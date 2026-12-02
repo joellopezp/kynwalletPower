@@ -49,4 +49,20 @@ describe('useRoute (research.md R5)', () => {
     });
     expect(result.current.path).toBe('/login');
   });
+
+  it('CR-01: reconoce /verificacion al cargar', () => {
+    window.history.replaceState(null, '', '/verificacion');
+    const { result } = renderHook(() => useRoute());
+    expect(result.current.path).toBe('/verificacion');
+  });
+
+  it('FR-031 (CR-01): replace cambia la ruta sin agregar una entrada al historial', () => {
+    window.history.replaceState(null, '', '/verificacion');
+    const { result } = renderHook(() => useRoute());
+    const before = window.history.length;
+    act(() => result.current.replace('/registro'));
+    expect(result.current.path).toBe('/registro');
+    expect(window.location.pathname).toBe('/registro');
+    expect(window.history.length).toBe(before);
+  });
 });

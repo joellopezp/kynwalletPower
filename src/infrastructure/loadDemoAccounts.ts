@@ -1,4 +1,5 @@
 import type { DemoAccount } from '@/domain/auth';
+import { toE164, validatePhone } from '@/domain/phone';
 import {
   isValidEmail,
   isValidPasswordLength,
@@ -8,7 +9,7 @@ import {
 
 function toAccount(value: unknown): DemoAccount | null {
   if (typeof value !== 'object' || value === null) return null;
-  const { email, password, displayName } = value as Record<string, unknown>;
+  const { email, password, displayName, phone } = value as Record<string, unknown>;
   if (typeof email !== 'string' || typeof password !== 'string') return null;
   if (typeof displayName !== 'string') return null;
 
@@ -16,7 +17,11 @@ function toAccount(value: unknown): DemoAccount | null {
   const validName = name.length >= 1 && name.length <= NAME_MAX_LENGTH;
   if (!isValidEmail(email) || !isValidPasswordLength(password) || !validName) return null;
 
-  return { email: normalizeEmail(email), password, displayName: name };
+  const account: DemoAccount = { email: normalizeEmail(email), password, displayName: name };
+  if (phone === undefined) return account;
+  // CR-01: celular opcional; si viene, debe ser válido (research.md R13).
+  if (typeof phone !== 'string' || validatePhone(phone)) return null;
+  return { ...account, phone: toE164(phone) };
 }
 
 /**

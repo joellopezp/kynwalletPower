@@ -67,8 +67,9 @@ describe('validateRegistration (data-model.md · RegistrationRequest)', () => {
   const valid = {
     fullName: 'Ana Pérez',
     email: 'ana@example.test',
-    password: 'secreto-123',
-    confirmPassword: 'secreto-123',
+    phone: '912 345 678',
+    password: 'Secreto#2026',
+    confirmPassword: 'Secreto#2026',
     acceptedTerms: true,
   };
 
@@ -80,6 +81,7 @@ describe('validateRegistration (data-model.md · RegistrationRequest)', () => {
     const errors = validateRegistration({
       fullName: '',
       email: '',
+      phone: '',
       password: '',
       confirmPassword: '',
       acceptedTerms: false,
@@ -87,6 +89,7 @@ describe('validateRegistration (data-model.md · RegistrationRequest)', () => {
     expect(errors).toEqual({
       fullName: MESSAGES.NAME_REQUIRED,
       email: MESSAGES.EMAIL_REQUIRED,
+      phone: MESSAGES.PHONE_REQUIRED,
       password: MESSAGES.PASSWORD_REQUIRED,
       confirmPassword: MESSAGES.CONFIRM_REQUIRED,
       acceptedTerms: MESSAGES.TERMS_REQUIRED,
@@ -113,12 +116,16 @@ describe('validateRegistration (data-model.md · RegistrationRequest)', () => {
     expect(validateRegistration({ ...valid, email: '  ANA@Example.test ' })).toEqual({});
   });
 
-  it('FR-005: contraseña de 8 a 128 caracteres, sin recortar', () => {
-    const short = { ...valid, password: '1234567', confirmPassword: '1234567' };
-    expect(validateRegistration(short).password).toBe(MESSAGES.PASSWORD_TOO_SHORT);
-    const long = 'x'.repeat(129);
-    expect(validateRegistration({ ...valid, password: long, confirmPassword: long }).password).toBe(
-      MESSAGES.PASSWORD_TOO_LONG,
+  it('FR-005 [MODIFICA · CR-01]: aplica la política de registro, no la del login', () => {
+    const loginValid = { ...valid, password: 'secreto-123', confirmPassword: 'secreto-123' };
+    expect(validateRegistration(loginValid).password).toBe(MESSAGES.PASSWORD_NEEDS_UPPER);
+    const short = { ...valid, password: 'Ab1#', confirmPassword: 'Ab1#' };
+    expect(validateRegistration(short).password).toBe(MESSAGES.PASSWORD_MIN_10);
+  });
+
+  it('FR-023 [AGREGA · CR-01]: celular inválido → PHONE_INVALID', () => {
+    expect(validateRegistration({ ...valid, phone: '812345678' }).phone).toBe(
+      MESSAGES.PHONE_INVALID,
     );
   });
 
@@ -133,7 +140,7 @@ describe('validateRegistration (data-model.md · RegistrationRequest)', () => {
 
   it('FR-006: la confirmación no se recorta', () => {
     expect(
-      validateRegistration({ ...valid, confirmPassword: ' secreto-123 ' }).confirmPassword,
+      validateRegistration({ ...valid, confirmPassword: ' Secreto#2026 ' }).confirmPassword,
     ).toBe(MESSAGES.PASSWORD_MISMATCH);
   });
 
